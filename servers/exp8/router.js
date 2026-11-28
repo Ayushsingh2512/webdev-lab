@@ -4,28 +4,65 @@ const Student = require("./models/Student");
 
 const router = express.Router();
 
+const SORT_WHITELIST = {
+  name: { name: 1 },
+  "-name": { name: -1 },
+  rollNo: { rollNo: 1 },
+  "-rollNo": { rollNo: -1 },
+  gpa: { gpa: 1 },
+  "-gpa": { gpa: -1 },
+  year: { year: 1 },
+  "-year": { year: -1 },
+  createdAt: { createdAt: 1 },
+  "-createdAt": { createdAt: -1 },
+};
+
+const VALID_COURSES = new Set(["CSE", "ECE", "ME", "CE"]);
+
+function asyncHandler(fn) {
+  return (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function createHttpError(status, message) {
+  const err = new Error(message);
+  err.status = status;
+  return err;
+}
+
 // GET /api/students?search=&course=&page=&limit=&sort=
-router.get("/", async (req, res, next) => {
-  try {
-    const { search, course, page = "1", limit = "20", sort = "-createdAt" } =
-      req.query;
+router.get(
+  "/",
+  asyncHandler(async (req, res) => {
+    const { search, course, page, limit, sort } = req.query;
     const filter = {};
 
-    if (course) {
+    if (typeof course === "string" && VALID_COURSES.has(course)) {
       filter.course = course;
     }
 
-    if (search) {
-      const regex = new RegExp(search, "i");
+    if (typeof search === "string" && search.trim()) {
+      const safePattern = escapeRegex(search.trim());
+      const regex = new RegExp(safePattern, "i");
       filter.$or = [{ name: regex }, { rollNo: regex }, { email: regex }];
     }
 
-    const pageNum = parseInt(page, 10) || 1;
-    const limitNum = parseInt(limit, 10) || 20;
+    const sortOption =
+      typeof sort === "string" && Object.prototype.hasOwnProperty.call(SORT_WHITELIST, sort)
+        ? SORT_WHITELIST[sort]
+        : SORT_WHITELIST["-createdAt"];
+
+    const pageNum = Math.max(parseInt(page, 10) || 1, 1);
+    const limitNum = Math.min(Math.max(parseInt(limit, 10) || 20, 1), 50);
     const skip = (pageNum - 1) * limitNum;
 
     const [students, total] = await Promise.all([
-      Student.find(filter).sort(sort).skip(skip).limit(limitNum),
+      Student.find(filter).sort(sortOption).skip(skip).limit(limitNum),
       Student.countDocuments(filter),
     ]);
 
@@ -35,14 +72,13 @@ router.get("/", async (req, res, next) => {
       page: pageNum,
       limit: limitNum,
     });
-  } catch (err) {
-    next(err);
-  }
-});
+  })
+);
 
 // GET /api/students/stats
-router.get("/stats", async (_req, res, next) => {
-  try {
+router.get(
+  "/stats",
+  asyncHandler(async (_req, res) => {
     const [overall] = await Student.aggregate([
       {
         $group: {
@@ -73,77 +109,70 @@ router.get("/stats", async (_req, res, next) => {
         averageGpa: Number(row.averageGpa.toFixed(2)),
       })),
     });
-  } catch (err) {
-    next(err);
-  }
-});
+  })
+);
 
 // GET /api/students/:id
-router.get("/:id", async (req, res, next) => {
-  try {
+router.get(
+  "/:id",
+  asyncHandler(async (req, res) => {
     const student = await Student.findById(req.params.id);
     if (!student) {
-      return res.status(404).json({ error: "Student not found" });
+      throw createHttpError(404, "Student not found");
     }
     res.json(student);
-  } catch (err) {
-    next(err);
-  }
-});
+  })
+);
 
 // POST /api/students
-router.post("/", async (req, res, next) => {
-  try {
+router.post(
+  "/",
+  asyncHandler(async (req, res) => {
     const student = await Student.create(req.body);
     res.status(201).json(student);
-  } catch (err) {
-    next(err);
-  }
-});
+  })
+);
 
 // PUT /api/students/:id
-router.put("/:id", async (req, res, next) => {
-  try {
+router.put(
+  "/:id",
+  asyncHandler(async (req, res) => {
     const student = await Student.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
     });
     if (!student) {
-      return res.status(404).json({ error: "Student not found" });
+      throw createHttpError(404, "Student not found");
     }
     res.json(student);
-  } catch (err) {
-    next(err);
-  }
-});
+  })
+);
 
 // PATCH /api/students/:id
-router.patch("/:id", async (req, res, next) => {
-  try {
+router.patch(
+  "/:id",
+  asyncHandler(async (req, res) => {
     const student = await Student.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
     });
     if (!student) {
-      return res.status(404).json({ error: "Student not found" });
+      throw createHttpError(404, "Student not found");
     }
     res.json(student);
-  } catch (err) {
-    next(err);
-  }
-});
+  })
+);
 
 // DELETE /api/students/:id
-router.delete("/:id", async (req, res, next) => {
-  try {
+router.delete(
+  "/:id",
+  asyncHandler(async (req, res) => {
     const deleted = await Student.findByIdAndDelete(req.params.id);
     if (!deleted) {
-      return res.status(404).json({ error: "Student not found" });
+      throw createHttpError(404, "Student not found");
     }
     res.status(204).send();
-  } catch (err) {
-    next(err);
-  }
-});
+  })
+);
 
 module.exports = router;

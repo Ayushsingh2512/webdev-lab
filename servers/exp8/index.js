@@ -6,57 +6,58 @@ const cors = require("cors");
 const { connectDB, disconnectDB, getDbStatus } = require("../lib/db");
 const Student = require("./models/Student");
 const studentsRouter = require("./router");
+const { errorHandler } = require("./errors");
 
 const PORT = Number(process.env.PORT) || 4008;
 
 const DEMO_STUDENTS = [
   {
-    name: "Ayush Singh",
-    rollNo: "23CSE014",
-    email: "ayush.singh@jecrc.edu",
+    name: "Nova Vance",
+    rollNo: "EX8001",
+    email: "nova.vance@example.edu",
     course: "CSE",
     year: 4,
-    gpa: 8.9,
+    gpa: 9.1,
   },
   {
-    name: "Neha Sharma",
-    rollNo: "23CSE029",
-    email: "neha.sharma@jecrc.edu",
+    name: "Orion Mercer",
+    rollNo: "EX8002",
+    email: "orion.mercer@example.edu",
     course: "CSE",
-    year: 4,
-    gpa: 9.2,
+    year: 3,
+    gpa: 8.6,
   },
   {
-    name: "Rohan Verma",
-    rollNo: "24ECE008",
-    email: "rohan.verma@jecrc.edu",
+    name: "Lyra Thorne",
+    rollNo: "EX8003",
+    email: "lyra.thorne@example.edu",
     course: "ECE",
     year: 3,
-    gpa: 8.1,
+    gpa: 8.4,
   },
   {
-    name: "Priya Nair",
-    rollNo: "24ECE042",
-    email: "priya.nair@jecrc.edu",
+    name: "Cyrus Halcyon",
+    rollNo: "EX8004",
+    email: "cyrus.halcyon@example.edu",
     course: "ECE",
-    year: 3,
-    gpa: 8.7,
+    year: 2,
+    gpa: 7.9,
   },
   {
-    name: "Karan Patel",
-    rollNo: "25ME019",
-    email: "karan.patel@jecrc.edu",
+    name: "Vega Calder",
+    rollNo: "EX8005",
+    email: "vega.calder@example.edu",
     course: "ME",
     year: 2,
-    gpa: 7.8,
+    gpa: 8.2,
   },
   {
-    name: "Anjali Rao",
-    rollNo: "26CE005",
-    email: "anjali.rao@jecrc.edu",
+    name: "Soren Kestrel",
+    rollNo: "EX8006",
+    email: "soren.kestrel@example.edu",
     course: "CE",
     year: 1,
-    gpa: 8.4,
+    gpa: 8.8,
   },
 ];
 
@@ -84,11 +85,20 @@ function createApp() {
 
   app.use("/api/students", studentsRouter);
 
+  app.use((_req, res) => {
+    res.status(404).json({ error: "Route not found" });
+  });
+
+  // Central error handler must be registered last
+  app.use(errorHandler);
+
   return app;
 }
 
 async function start() {
   await connectDB();
+  // Ensure unique indexes (rollNo, email) are built before accepting requests
+  await Student.init();
   await seedDemoStudents();
 
   const app = createApp();
