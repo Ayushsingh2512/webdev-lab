@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "server:exp5": "node servers/exp5/index.js",
-    "server:exp6": "node servers/exp6/index.js"
+    "server:exp6": "node servers/exp6/index.js",
+    "server:exp7": "node servers/exp7/index.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -20,7 +21,8 @@
     "mongoose": "^9.13.1",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
