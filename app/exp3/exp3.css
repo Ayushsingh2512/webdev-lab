@@ -1,0 +1,444 @@
+/* Scoped styles for /exp3 (Study Hub).
+   All rules are nested under .exp3 so other routes remain untouched. */
+
+.exp3 {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-muted: #eef2f8;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #cbd5e1;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --accent-soft: #dbeafe;
+  --success: #0d9488;
+  --danger: #dc2626;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.exp3[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-muted: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --accent: #38bdf8;
+  --accent-contrast: #082f49;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --success: #2dd4bf;
+  --danger: #f87171;
+  --shadow: 0 10px 28px rgba(2, 6, 23, 0.45);
+}
+
+.exp3 *,
+.exp3 *::before,
+.exp3 *::after {
+  box-sizing: border-box;
+}
+
+.exp3 :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.exp3-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3.5rem;
+}
+
+@media (min-width: 640px) {
+  .exp3-container {
+    padding: 1.75rem 1.5rem 4rem;
+  }
+}
+
+/* Header & Topbar */
+.exp3-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.exp3-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.exp3-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.exp3-greeting {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.exp3-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.exp3-clock {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.65rem;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  min-width: 6.5rem;
+  text-align: center;
+}
+
+/* Responsive Grid */
+.exp3-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .exp3-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.exp3-span-full {
+  grid-column: 1 / -1;
+}
+
+/* Cards & Sections */
+.exp3-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 640px) {
+  .exp3-card {
+    padding: 1.5rem;
+  }
+}
+
+.exp3-card-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.exp3-card-subtitle {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Buttons & Inputs */
+.exp3-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface-muted);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.exp3-btn:hover {
+  opacity: 0.9;
+}
+
+.exp3-btn-primary {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.exp3-btn-danger {
+  background-color: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.exp3-input,
+.exp3-textarea {
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface-muted);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.exp3-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.exp3-row-grow {
+  flex: 1 1 180px;
+}
+
+/* To-Do List */
+.exp3-todo-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.exp3-todo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface-muted);
+}
+
+.exp3-todo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1 1 auto;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  color: var(--text);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.exp3-todo-item.is-done .exp3-todo-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.exp3-todo-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 0.35rem;
+  border: 1.5px solid var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.exp3-todo-item.is-done .exp3-todo-check {
+  background-color: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.exp3-empty {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Progress Bar */
+.exp3-progress-track {
+  width: 100%;
+  height: 0.85rem;
+  border-radius: 999px;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.exp3-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--success));
+  border-radius: 999px;
+}
+
+.exp3-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
+}
+
+/* Counter */
+.exp3-counter-value {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0.25rem 0 1rem;
+}
+
+/* FAQ Accordion */
+.exp3-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.exp3-faq-item {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background-color: var(--surface-muted);
+}
+
+.exp3-faq-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.95rem;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.exp3-faq-panel {
+  padding: 0 0.95rem 0.85rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Form Validation */
+.exp3-field {
+  margin-bottom: 0.85rem;
+}
+
+.exp3-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.exp3-error {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  color: var(--danger);
+  min-height: 1rem;
+}
+
+.exp3-status {
+  margin: 0.75rem 0 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.65rem;
+  background-color: var(--accent-soft);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Modal */
+.exp3-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(2, 6, 23, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.exp3-modal-backdrop[hidden] {
+  display: none;
+}
+
+.exp3-modal-dialog {
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.exp3-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Scroll Reveal via IntersectionObserver */
+.exp3 [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.exp3 [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp3,
+  .exp3-btn,
+  .exp3 [data-reveal] {
+    transition: none;
+    transform: none;
+  }
+
+  .exp3 [data-reveal] {
+    opacity: 1;
+  }
+}
