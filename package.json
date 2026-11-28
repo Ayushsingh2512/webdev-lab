@@ -14,6 +14,7 @@
     "server:exp9": "node servers/exp9/index.js",
     "server:exp10": "node servers/exp10/index.js",
     "server:exp11": "node servers/exp11/index.js",
+    "server:exp12": "node servers/exp12/index.js",
     "smoke:exp8": "node servers/exp8/scripts/smoke.js",
     "bench:exp8": "node servers/exp8/scripts/bench.js"
   },

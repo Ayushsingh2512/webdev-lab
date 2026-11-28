@@ -170,7 +170,115 @@ async function generateText({ system, prompt, maxTokens = 400, history = [] }) {
   };
 }
 
+/**
+ * Calls the Google Gemini generateContent REST endpoint with an inline image.
+ * Returns { text, provider, model, demo }.
+ */
+async function generateFromImage({
+  system,
+  prompt,
+  mimeType,
+  base64Data,
+  maxTokens = 400,
+}) {
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  const { provider, model, demo } = getAiConfig();
+
+  if (demo) {
+    return {
+      text: "Demo mode: add GEMINI_API_KEY to get real captions",
+      provider,
+      model,
+      demo: true,
+    };
+  }
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    model
+  )}:generateContent`;
+
+  const payload = {
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { text: prompt },
+          {
+            inlineData: {
+              mimeType,
+              data: base64Data,
+            },
+          },
+        ],
+      },
+    ],
+    generationConfig: {
+      maxOutputTokens: maxTokens,
+    },
+  };
+
+  if (system && system.trim()) {
+    payload.systemInstruction = {
+      parts: [{ text: system.trim() }],
+    };
+  }
+
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw createProviderError(503, "Unable to reach the AI provider.");
+  }
+
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      throw createProviderError(
+        502,
+        "AI provider authentication failed. Check server GEMINI_API_KEY."
+      );
+    }
+    if (response.status === 429) {
+      throw createProviderError(
+        429,
+        "AI provider rate limit exceeded. Please try again shortly."
+      );
+    }
+    if (response.status === 400) {
+      throw createProviderError(400, "AI provider rejected the image request.");
+    }
+    throw createProviderError(502, "AI provider request failed.");
+  }
+
+  const data = await response.json();
+  const parts = data?.candidates?.[0]?.content?.parts;
+  const text = Array.isArray(parts)
+    ? parts
+        .map((part) => (typeof part?.text === "string" ? part.text : ""))
+        .join("")
+        .trim()
+    : "";
+
+  if (!text) {
+    throw createProviderError(502, "AI provider returned an empty response.");
+  }
+
+  return {
+    text,
+    provider,
+    model,
+    demo: false,
+  };
+}
+
 module.exports = {
   generateText,
+  generateFromImage,
   getAiConfig,
 };
