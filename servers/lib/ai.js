@@ -62,9 +62,10 @@ function buildDemoResponse(system, prompt, maxTokens) {
 
 /**
  * Calls the Google Gemini generateContent REST endpoint using native fetch.
+ * Supports optional multi-turn `history` of `{ role: "user" | "model", text }`.
  * Returns { text, provider, model, demo }.
  */
-async function generateText({ system, prompt, maxTokens = 400 }) {
+async function generateText({ system, prompt, maxTokens = 400, history = [] }) {
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   const { provider, model, demo } = getAiConfig();
 
@@ -81,13 +82,29 @@ async function generateText({ system, prompt, maxTokens = 400 }) {
     model
   )}:generateContent`;
 
+  const contents = [];
+  if (Array.isArray(history)) {
+    for (const turn of history) {
+      if (
+        turn &&
+        (turn.role === "user" || turn.role === "model") &&
+        typeof turn.text === "string" &&
+        turn.text.trim()
+      ) {
+        contents.push({
+          role: turn.role,
+          parts: [{ text: turn.text }],
+        });
+      }
+    }
+  }
+  contents.push({
+    role: "user",
+    parts: [{ text: prompt }],
+  });
+
   const payload = {
-    contents: [
-      {
-        role: "user",
-        parts: [{ text: prompt }],
-      },
-    ],
+    contents,
     generationConfig: {
       maxOutputTokens: maxTokens,
     },
