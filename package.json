@@ -11,7 +11,8 @@
     "server:exp6": "node servers/exp6/index.js",
     "server:exp7": "node servers/exp7/index.js",
     "server:exp8": "node servers/exp8/index.js",
-    "smoke:exp8": "node servers/exp8/scripts/smoke.js"
+    "smoke:exp8": "node servers/exp8/scripts/smoke.js",
+    "bench:exp8": "node servers/exp8/scripts/bench.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

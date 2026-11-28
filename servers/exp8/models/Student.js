@@ -55,4 +55,7 @@ const studentSchema = new mongoose.Schema(
   }
 );
 
+// Compound index for filtering by course and sorting by GPA descending
+studentSchema.index({ course: 1, gpa: -1 });
+
 module.exports = mongoose.models.Student || mongoose.model("Student", studentSchema);

@@ -62,11 +62,18 @@ const DEMO_STUDENTS = [
 ];
 
 async function seedDemoStudents() {
-  const count = await Student.countDocuments();
-  if (count > 0) return;
+  const ops = DEMO_STUDENTS.map((student) => ({
+    updateOne: {
+      filter: { rollNo: student.rollNo },
+      update: { $setOnInsert: student },
+      upsert: true,
+    },
+  }));
 
-  await Student.insertMany(DEMO_STUDENTS);
-  console.log(`[exp8] Seeded ${DEMO_STUDENTS.length} demo students`);
+  const result = await Student.bulkWrite(ops);
+  if (result.upsertedCount > 0) {
+    console.log(`[exp8] Seeded ${result.upsertedCount} demo students`);
+  }
 }
 
 function createApp() {

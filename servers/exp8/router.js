@@ -62,7 +62,12 @@ router.get(
     const skip = (pageNum - 1) * limitNum;
 
     const [students, total] = await Promise.all([
-      Student.find(filter).sort(sortOption).skip(skip).limit(limitNum),
+      Student.find(filter)
+        .select("-__v")
+        .sort(sortOption)
+        .skip(skip)
+        .limit(limitNum)
+        .lean(),
       Student.countDocuments(filter),
     ]);
 
@@ -116,7 +121,7 @@ router.get(
 router.get(
   "/:id",
   asyncHandler(async (req, res) => {
-    const student = await Student.findById(req.params.id);
+    const student = await Student.findById(req.params.id).select("-__v").lean();
     if (!student) {
       throw createHttpError(404, "Student not found");
     }
