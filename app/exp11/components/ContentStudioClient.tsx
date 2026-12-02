@@ -54,12 +54,23 @@ const EXAMPLE_TOPICS = [
   "5 habits that make code reviews faster and kinder",
 ];
 
-const API_BASE = apiUrl(11);
+const DEFAULT_API_BASE = apiUrl(11);
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";
 
-export function ContentStudioClient() {
+export interface ContentStudioProps {
+  apiBase?: string;
+  authToken?: string | null;
+  onUnauthorized?: () => void;
+}
+
+export function ContentStudioClient({
+  apiBase,
+  authToken,
+  onUnauthorized,
+}: ContentStudioProps = {}) {
+  const API_BASE = (apiBase || DEFAULT_API_BASE).replace(/\/$/, "");
   const [type, setType] = useState<ContentType>("blog");
   const [topic, setTopic] = useState("");
   const [tone, setTone] = useState<Tone>("professional");
@@ -82,7 +93,13 @@ export function ContentStudioClient() {
 
   const loadConfig = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/api/content/config`);
+      const res = await fetch(`${API_BASE}/api/content/config`, {
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
+      });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       if (!res.ok) return;
       const data = (await res.json()) as AiConfig;
       setConfig(data);
@@ -90,7 +107,7 @@ export function ContentStudioClient() {
     } catch {
       setOffline(true);
     }
-  }, []);
+  }, [API_BASE, authToken, onUnauthorized]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -114,7 +131,10 @@ export function ContentStudioClient() {
     try {
       const res = await fetch(`${API_BASE}/api/content`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
         body: JSON.stringify({
           type,
           topic: cleanTopic,
@@ -123,6 +143,11 @@ export function ContentStudioClient() {
           keyPoints: keyPoints.trim(),
         }),
       });
+
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {

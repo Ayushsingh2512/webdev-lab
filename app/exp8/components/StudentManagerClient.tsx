@@ -31,12 +31,23 @@ interface StatsResponse {
 const COURSES: Course[] = ["CSE", "ECE", "ME", "CE"];
 const COURSE_FILTERS: CourseFilter[] = ["ALL", ...COURSES];
 
-const API_BASE = apiUrl(8);
+const DEFAULT_API_BASE = apiUrl(8);
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";
 
-export function StudentManagerClient() {
+export interface StudentManagerProps {
+  apiBase?: string;
+  authToken?: string | null;
+  onUnauthorized?: () => void;
+}
+
+export function StudentManagerClient({
+  apiBase,
+  authToken,
+  onUnauthorized,
+}: StudentManagerProps = {}) {
+  const API_BASE = (apiBase || DEFAULT_API_BASE).replace(/\/$/, "");
   const [students, setStudents] = useState<Student[]>([]);
   const [stats, setStats] = useState<StatsResponse>({
     totalStudents: 0,
@@ -68,10 +79,18 @@ export function StudentManagerClient() {
     if (courseFilter !== "ALL") params.set("course", courseFilter);
 
     try {
+      const headers: HeadersInit = authToken
+        ? { Authorization: `Bearer ${authToken}` }
+        : {};
       const [listRes, statsRes] = await Promise.all([
-        fetch(`${API_BASE}/api/students?${params.toString()}`),
-        fetch(`${API_BASE}/api/students/stats`),
+        fetch(`${API_BASE}/api/students?${params.toString()}`, { headers }),
+        fetch(`${API_BASE}/api/students/stats`, { headers }),
       ]);
+
+      if (listRes.status === 401 || statsRes.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
 
       if (!listRes.ok || !statsRes.ok) {
         throw new Error("Failed to fetch students or stats");
@@ -94,7 +113,7 @@ export function StudentManagerClient() {
     } finally {
       setLoading(false);
     }
-  }, [search, courseFilter]);
+  }, [API_BASE, authToken, onUnauthorized, search, courseFilter]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -135,9 +154,17 @@ export function StudentManagerClient() {
 
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
         body: JSON.stringify(payload),
       });
+
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
 
       if (!res.ok) {
         const text = await res.text();
@@ -176,7 +203,12 @@ export function StudentManagerClient() {
     try {
       const res = await fetch(`${API_BASE}/api/students/${id}`, {
         method: "DELETE",
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
       });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       if (!res.ok && res.status !== 204) {
         throw new Error(`Delete failed (${res.status})`);
       }
@@ -417,8 +449,8 @@ export function StudentManagerClient() {
                 {saving
                   ? "Saving..."
                   : editingId
-                  ? "Update Student"
-                  : "Add Student"}
+                    ? "Update Student"
+                    : "Add Student"}
               </button>
             </div>
           </form>
@@ -460,11 +492,10 @@ export function StudentManagerClient() {
                 type="button"
                 onClick={() => setCourseFilter(chip)}
                 aria-pressed={courseFilter === chip}
-                className={`rounded-xl border px-3 py-1.5 font-mono text-xs font-semibold ${FOCUS_RING} ${
-                  courseFilter === chip
-                    ? "border-indigo-600 bg-indigo-600 text-white"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
-                }`}
+                className={`rounded-xl border px-3 py-1.5 font-mono text-xs font-semibold ${FOCUS_RING} ${courseFilter === chip
+                  ? "border-indigo-600 bg-indigo-600 text-white"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                  }`}
               >
                 {chip}
               </button>

@@ -38,10 +38,16 @@ const MODES: { id: CaptionMode; label: string; desc: string }[] = [
   { id: "detailed", label: "Detailed", desc: "3–4 sentence overview" },
 ];
 
-const API_BASE = apiUrl(12);
+const DEFAULT_API_BASE = apiUrl(12);
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";
+
+export interface ImageCaptionProps {
+  apiBase?: string;
+  authToken?: string | null;
+  onUnauthorized?: () => void;
+}
 
 /**
  * Generates a small (~80px) thumbnail data URL so in-session history
@@ -71,7 +77,12 @@ function createThumbnail(dataUrl: string): Promise<string> {
   });
 }
 
-export function ImageCaptionClient() {
+export function ImageCaptionClient({
+  apiBase,
+  authToken,
+  onUnauthorized,
+}: ImageCaptionProps = {}) {
+  const API_BASE = (apiBase || DEFAULT_API_BASE).replace(/\/$/, "");
   const [mode, setMode] = useState<CaptionMode>("caption");
   const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
   const [fileInfo, setFileInfo] = useState<string | null>(null);
@@ -95,7 +106,13 @@ export function ImageCaptionClient() {
 
   const loadConfig = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/api/image/config`);
+      const res = await fetch(`${API_BASE}/api/image/config`, {
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
+      });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       if (!res.ok) return;
       const data = (await res.json()) as AiConfig;
       setConfig(data);
@@ -103,7 +120,7 @@ export function ImageCaptionClient() {
     } catch {
       setOffline(true);
     }
-  }, []);
+  }, [API_BASE, authToken, onUnauthorized]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -167,9 +184,17 @@ export function ImageCaptionClient() {
     try {
       const res = await fetch(`${API_BASE}/api/image/caption`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
         body: JSON.stringify({ image: imageDataUrl, mode }),
       });
+
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {

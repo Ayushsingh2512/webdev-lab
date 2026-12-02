@@ -61,6 +61,7 @@ describe("Express Gateway API & Security Suite", () => {
         ...process.env,
         PORT: String(port),
         NODE_ENV: "development",
+        MONGODB_URI: "",
         JWT_SECRET: TEST_JWT_SECRET,
         ALLOWED_ORIGINS: ALLOWED_ORIGIN,
         GEMINI_API_KEY: "",
@@ -365,5 +366,51 @@ describe("Express Gateway API & Security Suite", () => {
     assert.equal(limited.status, 429);
     const body = await limited.json();
     assert.ok(body.error);
+  });
+
+  it("Capstone /api/* routes enforce requireAuth (401) and requireRole('admin') (403/200)", async () => {
+    const privateEndpoints = [
+      "/api/generate/config",
+      "/api/chat/config",
+      "/api/content/config",
+      "/api/image/config",
+      "/api/students",
+    ];
+
+    for (const path of privateEndpoints) {
+      const res = await fetch(`${baseUrl}${path}`);
+      assert.equal(res.status, 401, `${path} should return 401 when signed out`);
+    }
+
+    const userLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "user@demo.dev", password: "UserDemo123!" }),
+    });
+    assert.equal(userLogin.status, 200);
+    const { token: userToken } = await userLogin.json();
+
+    const userConfig = await fetch(`${baseUrl}/api/generate/config`, {
+      headers: { Authorization: `Bearer ${userToken}` },
+    });
+    assert.equal(userConfig.status, 200);
+
+    const userStudents = await fetch(`${baseUrl}/api/students`, {
+      headers: { Authorization: `Bearer ${userToken}` },
+    });
+    assert.equal(userStudents.status, 403);
+
+    const adminLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "admin@demo.dev", password: "AdminDemo123!" }),
+    });
+    assert.equal(adminLogin.status, 200);
+    const { token: adminToken } = await adminLogin.json();
+
+    const adminStudents = await fetch(`${baseUrl}/api/students`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(adminStudents.status, 200);
   });
 });
