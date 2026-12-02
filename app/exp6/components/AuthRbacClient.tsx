@@ -53,7 +53,7 @@ export function AuthRbacClient() {
         setUsers([]);
         setUsersMessage(
           body.error ||
-            "403 Forbidden: Only administrators can view or delete users."
+          "403 Forbidden: Only administrators can view or delete users."
         );
         return;
       }
@@ -301,11 +301,10 @@ export function AuthRbacClient() {
                   role="tab"
                   aria-selected={tab === mode}
                   onClick={() => switchTab(mode)}
-                  className={`rounded-lg py-2 text-sm font-semibold capitalize transition-colors ${FOCUS_RING} ${
-                    tab === mode
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`rounded-lg py-2 text-sm font-semibold capitalize transition-colors ${FOCUS_RING} ${tab === mode
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                    }`}
                 >
                   {mode}
                 </button>
@@ -328,9 +327,8 @@ export function AuthRbacClient() {
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ayush Singh"
                     aria-invalid={Boolean(fieldErrors.name)}
-                    className={`w-full rounded-xl border bg-slate-50 px-3.5 py-2 text-sm ${
-                      fieldErrors.name ? "border-rose-500" : "border-slate-300"
-                    } ${FOCUS_RING}`}
+                    className={`w-full rounded-xl border bg-slate-50 px-3.5 py-2 text-sm ${fieldErrors.name ? "border-rose-500" : "border-slate-300"
+                      } ${FOCUS_RING}`}
                   />
                   {fieldErrors.name && (
                     <p role="alert" className="mt-1 text-xs text-rose-600">
@@ -354,9 +352,8 @@ export function AuthRbacClient() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@demo.dev"
                   aria-invalid={Boolean(fieldErrors.email)}
-                  className={`w-full rounded-xl border bg-slate-50 px-3.5 py-2 text-sm ${
-                    fieldErrors.email ? "border-rose-500" : "border-slate-300"
-                  } ${FOCUS_RING}`}
+                  className={`w-full rounded-xl border bg-slate-50 px-3.5 py-2 text-sm ${fieldErrors.email ? "border-rose-500" : "border-slate-300"
+                    } ${FOCUS_RING}`}
                 />
                 {fieldErrors.email && (
                   <p role="alert" className="mt-1 text-xs text-rose-600">
@@ -381,9 +378,8 @@ export function AuthRbacClient() {
                     tab === "register" ? "Minimum 8 characters" : "••••••••"
                   }
                   aria-invalid={Boolean(fieldErrors.password)}
-                  className={`w-full rounded-xl border bg-slate-50 px-3.5 py-2 text-sm ${
-                    fieldErrors.password ? "border-rose-500" : "border-slate-300"
-                  } ${FOCUS_RING}`}
+                  className={`w-full rounded-xl border bg-slate-50 px-3.5 py-2 text-sm ${fieldErrors.password ? "border-rose-500" : "border-slate-300"
+                    } ${FOCUS_RING}`}
                 />
                 {fieldErrors.password && (
                   <p role="alert" className="mt-1 text-xs text-rose-600">
@@ -409,8 +405,8 @@ export function AuthRbacClient() {
                 {submitting
                   ? "Please wait..."
                   : tab === "login"
-                  ? "Sign In"
-                  : "Create Account"}
+                    ? "Sign In"
+                    : "Create Account"}
               </button>
             </form>
 
@@ -436,11 +432,10 @@ export function AuthRbacClient() {
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-lg font-bold text-slate-900">Profile</h2>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold uppercase ${
-                    me.role === "admin"
-                      ? "bg-indigo-100 text-indigo-800"
-                      : "bg-slate-100 text-slate-700"
-                  }`}
+                  className={`rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold uppercase ${me.role === "admin"
+                    ? "bg-indigo-100 text-indigo-800"
+                    : "bg-slate-100 text-slate-700"
+                    }`}
                 >
                   {me.role}
                 </span>
@@ -535,11 +530,10 @@ export function AuthRbacClient() {
                             </td>
                             <td className="py-3 pr-4">
                               <span
-                                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase ${
-                                  u.role === "admin"
-                                    ? "bg-indigo-100 text-indigo-800"
-                                    : "bg-slate-100 text-slate-700"
-                                }`}
+                                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase ${u.role === "admin"
+                                  ? "bg-indigo-100 text-indigo-800"
+                                  : "bg-slate-100 text-slate-700"
+                                  }`}
                               >
                                 {u.role}
                               </span>

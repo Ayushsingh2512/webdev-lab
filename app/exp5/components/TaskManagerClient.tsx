@@ -405,11 +405,10 @@ export function TaskManagerClient() {
                 type="button"
                 onClick={() => setFilter(mode)}
                 aria-pressed={filter === mode}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors ${FOCUS_RING} ${
-                  filter === mode
-                    ? "bg-indigo-600 text-white"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors ${FOCUS_RING} ${filter === mode
+                  ? "bg-indigo-600 text-white"
+                  : "text-slate-600 hover:bg-slate-100"
+                  }`}
               >
                 {mode}
               </button>
@@ -505,35 +504,31 @@ export function TaskManagerClient() {
                             type="checkbox"
                             checked={task.done}
                             onChange={() => void handleToggleDone(task)}
-                            aria-label={`Mark "${task.title}" as ${
-                              task.done ? "open" : "done"
-                            }`}
+                            aria-label={`Mark "${task.title}" as ${task.done ? "open" : "done"
+                              }`}
                             className={`mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 ${FOCUS_RING}`}
                           />
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`text-base font-semibold ${
-                                  task.done
-                                    ? "text-slate-400 line-through"
-                                    : "text-slate-900"
-                                }`}
+                                className={`text-base font-semibold ${task.done
+                                  ? "text-slate-400 line-through"
+                                  : "text-slate-900"
+                                  }`}
                               >
                                 {task.title}
                               </span>
                               <span
-                                className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium capitalize ${
-                                  PRIORITY_STYLES[task.priority]
-                                }`}
+                                className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium capitalize ${PRIORITY_STYLES[task.priority]
+                                  }`}
                               >
                                 {task.priority}
                               </span>
                             </div>
                             {task.description && (
                               <p
-                                className={`mt-1 text-sm ${
-                                  task.done ? "text-slate-400" : "text-slate-600"
-                                }`}
+                                className={`mt-1 text-sm ${task.done ? "text-slate-400" : "text-slate-600"
+                                  }`}
                               >
                                 {task.description}
                               </p>

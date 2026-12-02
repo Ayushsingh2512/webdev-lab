@@ -28,12 +28,23 @@ const INITIAL_GREETING: ChatMessage = {
   text: "Hi! I'm the BrightPath Academy virtual helpdesk assistant. Ask me about our courses, batch sizes, package tiers, or admissions.",
 };
 
-const API_BASE = apiUrl(10);
+const DEFAULT_API_BASE = apiUrl(10);
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2";
 
-export function HelpdeskClient() {
+export interface HelpdeskClientProps {
+  apiBase?: string;
+  authToken?: string | null;
+  onUnauthorized?: () => void;
+}
+
+export function HelpdeskClient({
+  apiBase,
+  authToken,
+  onUnauthorized,
+}: HelpdeskClientProps = {}) {
+  const API_BASE = (apiBase || DEFAULT_API_BASE).replace(/\/$/, "");
   // Keep sessionId strictly in React state (never localStorage)
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_GREETING]);
@@ -52,7 +63,13 @@ export function HelpdeskClient() {
 
   const loadConfig = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/api/chat/config`);
+      const res = await fetch(`${API_BASE}/api/chat/config`, {
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
+      });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       if (!res.ok) return;
       const data = (await res.json()) as ChatConfig;
       setConfig(data);
@@ -60,7 +77,7 @@ export function HelpdeskClient() {
     } catch {
       setOffline(true);
     }
-  }, []);
+  }, [API_BASE, authToken, onUnauthorized]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -92,12 +109,20 @@ export function HelpdeskClient() {
     try {
       const res = await fetch(`${API_BASE}/api/chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
         body: JSON.stringify({
           message: clean,
           ...(sessionId ? { sessionId } : {}),
         }),
       });
+
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -152,6 +177,7 @@ export function HelpdeskClient() {
       try {
         await fetch(`${API_BASE}/api/chat/${activeSession}`, {
           method: "DELETE",
+          headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
         });
       } catch {
         // Ignore network errors on reset

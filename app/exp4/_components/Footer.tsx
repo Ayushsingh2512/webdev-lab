@@ -12,7 +12,16 @@ const FOCUS_RING =
  * Shared footer for BrightPath Academy (/exp4) featuring a compact
  * newsletter signup form powered by validateEmail().
  */
-export function Footer() {
+export interface FooterLink {
+  readonly label: string;
+  readonly href: string;
+}
+
+export function Footer({
+  links = NAV_LINKS,
+}: {
+  links?: readonly FooterLink[];
+} = {}) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | undefined>(undefined);
   const [subscribed, setSubscribed] = useState(false);
@@ -48,7 +57,7 @@ export function Footer() {
             Explore
           </h2>
           <ul className="mt-3 space-y-2 text-sm">
-            {NAV_LINKS.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}

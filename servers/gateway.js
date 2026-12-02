@@ -7,7 +7,7 @@ const helmet = require("helmet");
 const swaggerUi = require("swagger-ui-express");
 
 const { connectDB, disconnectDB, getDbStatus } = require("./lib/db");
-const { getJwtSecret } = require("./exp6/middleware/auth");
+const { getJwtSecret, requireAuth, requireRole } = require("./exp6/middleware/auth");
 const { seedDemoUsers } = require("./exp6/index");
 const { seedDemoProducts } = require("./exp7/index");
 const { buildOpenApiSpec } = require("./exp7/swagger");
@@ -81,11 +81,13 @@ function createGatewayApp() {
     });
   });
 
-  // Mount exp12 before global JSON parser so its router-scoped 6mb limit applies only to /exp12
+  // Mount exp12 before global JSON parser so its router-scoped 6mb limit applies only to /exp12 and /api/image
   app.use("/exp12/api/image", exp12Router);
+  app.use("/api/image", requireAuth, exp12Router);
 
   const jsonParser = express.json();
 
+  // Experiment-prefixed mounts (kept unchanged for Experiments 5–12)
   app.use("/exp5/api/tasks", jsonParser, exp5Router);
   app.use("/exp6/api", jsonParser, exp6Router);
 
@@ -98,6 +100,13 @@ function createGatewayApp() {
   app.use("/exp9/api/generate", jsonParser, exp9Router);
   app.use("/exp10/api/chat", jsonParser, exp10Router);
   app.use("/exp11/api/content", jsonParser, exp11Router);
+
+  // Unified Capstone API surface (/api/*) with server-side auth & RBAC
+  app.use("/api", jsonParser, exp6Router);
+  app.use("/api/students", jsonParser, requireAuth, requireRole("admin"), exp8Router);
+  app.use("/api/generate", jsonParser, requireAuth, exp9Router);
+  app.use("/api/chat", jsonParser, requireAuth, exp10Router);
+  app.use("/api/content", jsonParser, requireAuth, exp11Router);
 
   app.use((_req, res) => {
     res.status(404).json({ error: "Route not found" });
