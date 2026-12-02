@@ -9,6 +9,7 @@ import {
   type DragEvent,
   type KeyboardEvent,
 } from "react";
+import { apiUrl } from "@/lib/apiBase";
 
 type CaptionMode = "caption" | "alttext" | "tags" | "detailed";
 
@@ -37,9 +38,7 @@ const MODES: { id: CaptionMode; label: string; desc: string }[] = [
   { id: "detailed", label: "Detailed", desc: "3–4 sentence overview" },
 ];
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_EXP12_API_URL || "http://localhost:4012"
-).replace(/\/$/, "");
+const API_BASE = apiUrl(12);
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";

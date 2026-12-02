@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { apiUrl } from "@/lib/apiBase";
 
 type ContentType = "blog" | "email" | "instagram" | "x" | "linkedin";
 type Tone = "professional" | "casual" | "friendly" | "witty" | "persuasive";
@@ -53,9 +54,7 @@ const EXAMPLE_TOPICS = [
   "5 habits that make code reviews faster and kinder",
 ];
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_EXP11_API_URL || "http://localhost:4011"
-).replace(/\/$/, "");
+const API_BASE = apiUrl(11);
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";

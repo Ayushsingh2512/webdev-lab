@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { apiUrl } from "@/lib/apiBase";
 
 type AuthTab = "login" | "register";
 
@@ -19,9 +20,7 @@ interface FieldErrors {
 }
 
 const TOKEN_STORAGE_KEY = "exp6_auth_token";
-const API_BASE = (
-  process.env.NEXT_PUBLIC_EXP6_API_URL || "http://localhost:4006"
-).replace(/\/$/, "");
+const API_BASE = apiUrl(6);
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";

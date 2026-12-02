@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { apiUrl } from "@/lib/apiBase";
 
 type Mode = "summarize" | "explain" | "rewrite" | "quiz" | "freeform";
 
@@ -29,9 +30,7 @@ const MODES: { id: Mode; label: string; hint: string }[] = [
   { id: "freeform", label: "Freeform", hint: "General helpful assistant" },
 ];
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_EXP9_API_URL || "http://localhost:4009"
-).replace(/\/$/, "");
+const API_BASE = apiUrl(9);
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";

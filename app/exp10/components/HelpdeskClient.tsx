@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { apiUrl } from "@/lib/apiBase";
 
 interface ChatMessage {
   id: string;
@@ -27,9 +28,7 @@ const INITIAL_GREETING: ChatMessage = {
   text: "Hi! I'm the BrightPath Academy virtual helpdesk assistant. Ask me about our courses, batch sizes, package tiers, or admissions.",
 };
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_EXP10_API_URL || "http://localhost:4010"
-).replace(/\/$/, "");
+const API_BASE = apiUrl(10);
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2";

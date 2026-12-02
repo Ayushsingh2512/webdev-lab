@@ -35,6 +35,21 @@ function createHttpError(status, message) {
   return err;
 }
 
+const ALLOWED_STUDENT_FIELDS = ["name", "rollNo", "email", "course", "year", "gpa"];
+
+function pickStudentFields(body) {
+  const picked = {};
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return picked;
+  }
+  for (const key of ALLOWED_STUDENT_FIELDS) {
+    if (Object.prototype.hasOwnProperty.call(body, key)) {
+      picked[key] = body[key];
+    }
+  }
+  return picked;
+}
+
 // GET /api/students?search=&course=&page=&limit=&sort=
 router.get(
   "/",
@@ -133,7 +148,7 @@ router.get(
 router.post(
   "/",
   asyncHandler(async (req, res) => {
-    const student = await Student.create(req.body);
+    const student = await Student.create(pickStudentFields(req.body));
     res.status(201).json(student);
   })
 );
@@ -142,10 +157,14 @@ router.post(
 router.put(
   "/:id",
   asyncHandler(async (req, res) => {
-    const student = await Student.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const student = await Student.findByIdAndUpdate(
+      req.params.id,
+      pickStudentFields(req.body),
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
     if (!student) {
       throw createHttpError(404, "Student not found");
     }
@@ -157,7 +176,8 @@ router.put(
 router.patch(
   "/:id",
   asyncHandler(async (req, res) => {
-    const student = await Student.findByIdAndUpdate(req.params.id, req.body, {
+    const updates = pickStudentFields(req.body);
+    const student = await Student.findByIdAndUpdate(req.params.id, updates, {
       new: true,
       runValidators: true,
     });
