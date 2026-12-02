@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { apiUrl } from "@/lib/apiBase";
 
 type Course = "CSE" | "ECE" | "ME" | "CE";
 type CourseFilter = "ALL" | Course;
@@ -30,9 +31,7 @@ interface StatsResponse {
 const COURSES: Course[] = ["CSE", "ECE", "ME", "CE"];
 const COURSE_FILTERS: CourseFilter[] = ["ALL", ...COURSES];
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_EXP8_API_URL || "http://localhost:4008"
-).replace(/\/$/, "");
+const API_BASE = apiUrl(8);
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";

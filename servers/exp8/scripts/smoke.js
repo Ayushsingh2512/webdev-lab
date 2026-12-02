@@ -1,8 +1,9 @@
 /**
  * Smoke test script for Experiment 8 (Student Management System).
- * Runs against a live API on http://localhost:4008 (or EXP8_BASE_URL).
+ * Runs against a live API on http://localhost:4008 or SMOKE_BASE_URL
+ * (e.g. http://localhost:10000/exp8 for the unified gateway).
  */
-const BASE_URL = (process.env.EXP8_BASE_URL || "http://localhost:4008").replace(
+const BASE_URL = (process.env.SMOKE_BASE_URL || "http://localhost:4008").replace(
   /\/$/,
   ""
 );
@@ -147,11 +148,11 @@ async function run() {
   }
 
   if (failures > 0) {
-    process.exit(1);
+    process.exitCode = 1;
   }
 }
 
 run().catch((err) => {
   console.error("FAIL: smoke script error —", err.message);
-  process.exit(1);
+  process.exitCode = 1;
 });

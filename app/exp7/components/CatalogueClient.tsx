@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { apiUrl } from "@/lib/apiBase";
 
 type Category = "all" | "electronics" | "apparel" | "books" | "home";
 
@@ -14,9 +15,7 @@ interface Product {
   inStock: boolean;
 }
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_EXP7_API_URL || "http://localhost:4007"
-).replace(/\/$/, "");
+const API_BASE = apiUrl(7);
 
 const CATEGORIES: Category[] = [
   "all",

@@ -14,8 +14,19 @@ const PORT = Number(process.env.PORT) || 4006;
  * Seeds demo accounts on boot only when they do not already exist.
  */
 async function seedDemoUsers() {
-  const adminPassword = process.env.DEMO_ADMIN_PASSWORD || "AdminDemo123!";
-  const userPassword = process.env.DEMO_USER_PASSWORD || "UserDemo123!";
+  const isProd = process.env.NODE_ENV === "production";
+  const envAdmin = (process.env.DEMO_ADMIN_PASSWORD || "").trim();
+  const envUser = (process.env.DEMO_USER_PASSWORD || "").trim();
+
+  if (isProd && (!envAdmin || !envUser)) {
+    console.warn(
+      "[exp6] Skipping demo user seeding in production: DEMO_ADMIN_PASSWORD and DEMO_USER_PASSWORD must both be set."
+    );
+    return;
+  }
+
+  const adminPassword = envAdmin || "AdminDemo123!";
+  const userPassword = envUser || "UserDemo123!";
 
   const accounts = [
     {

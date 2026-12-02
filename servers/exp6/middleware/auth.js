@@ -9,6 +9,12 @@ function getJwtSecret() {
     return process.env.JWT_SECRET.trim();
   }
 
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "[exp6] FATAL: JWT_SECRET environment variable is required when NODE_ENV=production."
+    );
+  }
+
   if (!cachedJwtSecret) {
     cachedJwtSecret = crypto.randomBytes(32).toString("hex");
     console.warn(
@@ -87,6 +93,7 @@ function requireRole(...roles) {
 }
 
 module.exports = {
+  getJwtSecret,
   signToken,
   requireAuth,
   requireRole,

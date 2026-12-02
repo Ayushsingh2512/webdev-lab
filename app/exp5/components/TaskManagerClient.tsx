@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { apiUrl } from "@/lib/apiBase";
 
 type Priority = "low" | "medium" | "high";
 type FilterMode = "all" | "open" | "done";
@@ -15,9 +16,7 @@ interface Task {
   updatedAt: string;
 }
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_EXP5_API_URL || "http://localhost:4005"
-).replace(/\/$/, "");
+const API_BASE = apiUrl(5);
 
 const PRIORITY_STYLES: Record<Priority, string> = {
   low: "bg-slate-100 text-slate-700 border-slate-200",

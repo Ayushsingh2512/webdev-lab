@@ -18,13 +18,21 @@ async function connectDB() {
   }
 
   connectionPromise = (async () => {
-    let uri = process.env.MONGODB_URI;
+    let uri = (process.env.MONGODB_URI || "").trim();
+    const isProd = process.env.NODE_ENV === "production";
 
     if (!uri) {
+      if (isProd) {
+        throw new Error(
+          "[db] FATAL: MONGODB_URI is required when NODE_ENV=production."
+        );
+      }
       const { MongoMemoryServer } = require("mongodb-memory-server");
-      memoryServer = await MongoMemoryServer.create();
+      memoryServer = await MongoMemoryServer.create({
+        instance: { launchTimeout: 30000 },
+      });
       uri = memoryServer.getUri();
-      console.log("[db] Started mongodb-memory-server");
+      console.log("[db] Started mongodb-memory-server (development mode)");
     }
 
     await mongoose.connect(uri);
