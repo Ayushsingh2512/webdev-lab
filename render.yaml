@@ -3,22 +3,20 @@ services:
     name: webdev-lab-gateway
     runtime: node
     plan: free
-    buildCommand: npm install
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: npm ci --omit=dev
     startCommand: npm run start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: 24.18.0
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET
-        sync: false
-      - key: DEMO_ADMIN_PASSWORD
-        sync: false
-      - key: DEMO_USER_PASSWORD
-        sync: false
-      - key: GEMINI_API_KEY
-        sync: false
+        generateValue: true
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
       - key: ALLOWED_ORIGINS

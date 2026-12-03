@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const express = require("express");
 const { generateText, getAiConfig } = require("../lib/ai");
+const { createRateLimiter } = require("../lib/rateLimit");
 
 const router = express.Router();
+const textLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 20 });
 
 const MODE_PROMPTS = {
   summarize:
@@ -37,6 +39,7 @@ router.get("/config", (_req, res) => {
 // POST /api/generate
 router.post(
   "/",
+  textLimiter,
   asyncHandler(async (req, res) => {
     const { prompt, mode = "freeform", maxTokens = 400 } = req.body ?? {};
     const details = {};

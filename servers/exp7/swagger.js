@@ -1,7 +1,7 @@
 /**
  * OpenAPI 3.0.3 specification for the Experiment 7 Product Catalogue API.
  */
-function buildOpenApiSpec(port = 4007) {
+function buildOpenApiSpec(port = 4007, { gateway = false, secureWrites = false } = {}) {
   const productExample = {
     _id: "6748a1b2c3d4e5f60718293a",
     name: "Noise-Cancelling Headphones",
@@ -14,7 +14,7 @@ function buildOpenApiSpec(port = 4007) {
     updatedAt: "2026-11-28T10:00:00.000Z",
   };
 
-  return {
+  const spec = {
     openapi: "3.0.3",
     info: {
       title: "Product Catalogue API (Experiment 7)",
@@ -24,8 +24,8 @@ function buildOpenApiSpec(port = 4007) {
     },
     servers: [
       {
-        url: `http://localhost:${port}`,
-        description: "Local development server",
+        url: gateway ? "/" : `http://localhost:${port}`,
+        description: gateway ? "Current gateway" : "Local development server",
       },
     ],
     tags: [
@@ -364,6 +364,25 @@ function buildOpenApiSpec(port = 4007) {
       },
     },
   };
+
+  if (gateway) {
+    for (const path of ["/api/products", "/api/products/{id}"]) {
+      const operations = spec.paths[path];
+      spec.paths[`/exp7${path}`] = operations;
+      delete spec.paths[path];
+      if (secureWrites) {
+        for (const method of ["post", "put", "patch", "delete"]) {
+          if (operations[method]) operations[method].security = [{ bearerAuth: [] }];
+        }
+      }
+    }
+  }
+  if (secureWrites) {
+    spec.components.securitySchemes = {
+      bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+    };
+  }
+  return spec;
 }
 
 module.exports = { buildOpenApiSpec };

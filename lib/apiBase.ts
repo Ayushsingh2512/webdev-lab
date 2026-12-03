@@ -28,6 +28,8 @@ export function apiUrl(expNumber: number): string {
     return `${gatewayBase.replace(/\/$/, "")}/exp${expNumber}`;
   }
 
+  if (process.env.NEXT_PUBLIC_LAB_AUTH_REQUIRED === "1") return `/exp${expNumber}`;
+
   const port = 4000 + expNumber;
   return `http://localhost:${port}`;
 }

@@ -11,7 +11,7 @@ Architecture:
 
 ### Step 1: MongoDB Atlas
 1. Create a cluster in MongoDB Atlas and create a database user with read/write access.
-2. In **Network Access**, allow connections from Render (or `0.0.0.0/0` if using dynamic Render free-tier egress IPs, paired with strong database credentials).
+2. In **Network Access**, allow the outbound IP ranges listed for the Render service. Use a dedicated Atlas database user scoped to the lab database.
 3. Copy the connection string (`MONGODB_URI`).
 
 ### Step 2: Render (Express Gateway)
@@ -20,15 +20,16 @@ Architecture:
    - `NODE_ENV=production`
    - `MONGODB_URI`
    - `JWT_SECRET` (generate with `openssl rand -hex 32`)
-   - `DEMO_ADMIN_PASSWORD` and `DEMO_USER_PASSWORD` (optional; if omitted, demo seeding is skipped)
-   - `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-2.5-flash`
-   - `ALLOWED_ORIGINS` (temporarily set to `*` or update immediately after Step 3 with your Vercel URL, e.g. `https://your-app.vercel.app`)
+   - `DEMO_ADMIN_PASSWORD` and `DEMO_USER_PASSWORD` for optional demo accounts
+   - `GEMINI_API_KEY` for live AI output and `GEMINI_MODEL` if overriding the default
+   - `ALLOWED_ORIGINS` with the exact HTTPS frontend origin, for example `https://your-app.vercel.app`
 3. Deploy and verify `https://<your-render-service>.onrender.com/api/health` returns `200` with `"db": "connected"`.
 
 ### Step 3: Vercel (Next.js Front End)
 1. Import the repository in Vercel (Framework Preset: **Next.js**).
 2. Add environment variable:
    - `NEXT_PUBLIC_API_BASE=https://<your-render-service>.onrender.com`
+   - `NEXT_PUBLIC_LAB_AUTH_REQUIRED=1`
 3. Deploy and copy your production Vercel URL (`https://<your-app>.vercel.app`).
 4. Update `ALLOWED_ORIGINS` on Render to `https://<your-app>.vercel.app` (comma-separated if you also have a custom domain).
 
@@ -39,10 +40,10 @@ Architecture:
 Run these checks after every production deploy:
 - [ ] `GET https://<render-url>/api/health` -> `200 OK`, `db: "connected"`, `experiments: ["exp5", ..., "exp12"]`
 - [ ] `GET https://<render-url>/exp7/api-docs/` -> Swagger UI loads
-- [ ] `GET https://<render-url>/exp8/api/students/stats` -> `200 OK` JSON stats
+- [ ] `GET https://<render-url>/exp8/api/students/stats` -> `200 OK` with an admin bearer token, and `401` when signed out
 - [ ] `GET https://<render-url>/exp9/api/generate/config` -> `200 OK` (`demo: false` when `GEMINI_API_KEY` is set)
 - [ ] Visit `https://<vercel-url>/exp1` through `/exp4` -> static/SSR pages render cleanly
-- [ ] Visit `https://<vercel-url>/exp5` -> create, toggle, and delete a task (persists in Atlas)
+- [ ] Sign in at `https://<vercel-url>/exp15/login` and visit `/exp5` -> create, toggle, and delete your own task
 - [ ] Visit `https://<vercel-url>/exp6` -> register/login and verify `/api/auth/me`
 - [ ] Visit `https://<vercel-url>/exp10` and `/exp12` -> verify CORS succeeds from the Vercel origin
 

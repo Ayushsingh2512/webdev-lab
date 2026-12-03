@@ -27,7 +27,10 @@ const PRIORITY_STYLES: Record<Priority, string> = {
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2";
 
-export function TaskManagerClient() {
+export function TaskManagerClient({ token, onUnauthorized }: {
+  token?: string | null;
+  onUnauthorized?: () => void;
+} = {}) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
@@ -51,6 +54,14 @@ export function TaskManagerClient() {
   const [editPriority, setEditPriority] = useState<Priority>("medium");
   const [savingId, setSavingId] = useState<string | null>(null);
 
+  const taskRequest = useCallback(async (path: string, init?: RequestInit) => {
+    const headers = new Headers(init?.headers);
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    const response = await fetch(`${API_BASE}/api/tasks${path}`, { ...init, headers });
+    if (response.status === 401) onUnauthorized?.();
+    return response;
+  }, [token, onUnauthorized]);
+
   const fetchTasks = useCallback(async () => {
     setLoading(true);
     setApiError(null);
@@ -63,7 +74,7 @@ export function TaskManagerClient() {
     params.set("limit", "50");
 
     try {
-      const res = await fetch(`${API_BASE}/api/tasks?${params.toString()}`);
+      const res = await taskRequest(`?${params}`);
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error || `Request failed (${res.status})`);
@@ -80,7 +91,7 @@ export function TaskManagerClient() {
     } finally {
       setLoading(false);
     }
-  }, [search, filter]);
+  }, [search, filter, taskRequest]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -100,7 +111,7 @@ export function TaskManagerClient() {
 
     setCreating(true);
     try {
-      const res = await fetch(`${API_BASE}/api/tasks`, {
+      const res = await taskRequest("", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -137,7 +148,7 @@ export function TaskManagerClient() {
   const handleToggleDone = async (task: Task) => {
     setApiError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/tasks/${task._id}`, {
+      const res = await taskRequest(`/${task._id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ done: !task.done }),
@@ -180,7 +191,7 @@ export function TaskManagerClient() {
     setSavingId(id);
     setApiError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/tasks/${id}`, {
+      const res = await taskRequest(`/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -215,7 +226,7 @@ export function TaskManagerClient() {
   const handleDelete = async (id: string) => {
     setApiError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/tasks/${id}`, {
+      const res = await taskRequest(`/${id}`, {
         method: "DELETE",
       });
 

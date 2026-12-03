@@ -3,11 +3,13 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const User = require("./models/User");
 const { signToken, requireAuth, requireRole } = require("./middleware/auth");
+const { createRateLimiter } = require("../lib/rateLimit");
 
 const router = express.Router();
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const BCRYPT_COST = 10;
+const authLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 20 });
 
 function asyncHandler(fn) {
   return (req, res, next) => {
@@ -25,6 +27,7 @@ function createHttpError(status, message, details) {
 // POST /api/auth/register
 router.post(
   "/auth/register",
+  authLimiter,
   asyncHandler(async (req, res) => {
     const { name, email, password } = req.body ?? {};
     const details = {};
@@ -43,12 +46,16 @@ router.post(
       details.email = "Email is required.";
     } else if (!EMAIL_REGEX.test(cleanEmail)) {
       details.email = "Please enter a valid email address.";
+    } else if (process.env.NODE_ENV === "production" && ["admin@demo.dev", "user@demo.dev"].includes(cleanEmail)) {
+      details.email = "This address is reserved for a demonstration account.";
     }
 
     if (!rawPassword) {
       details.password = "Password is required.";
     } else if (rawPassword.length < 8) {
       details.password = "Password must be at least 8 characters.";
+    } else if (bcrypt.truncates(rawPassword)) {
+      details.password = "Password must be at most 72 UTF-8 bytes.";
     }
 
     if (Object.keys(details).length > 0) {
@@ -81,6 +88,7 @@ router.post(
 // POST /api/auth/login
 router.post(
   "/auth/login",
+  authLimiter,
   asyncHandler(async (req, res) => {
     const { email, password } = req.body ?? {};
     const details = {};

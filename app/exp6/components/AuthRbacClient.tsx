@@ -410,7 +410,7 @@ export function AuthRbacClient() {
               </button>
             </form>
 
-            {tab === "login" && (
+            {tab === "login" && process.env.NEXT_PUBLIC_LAB_AUTH_REQUIRED !== "1" && (
               <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
                 <p className="font-semibold text-slate-800">
                   Seeded Demo Accounts

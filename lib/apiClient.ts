@@ -27,6 +27,7 @@ export function getApiBase(): string {
   if (configured) {
     return configured.replace(/\/$/, "");
   }
+  if (process.env.NEXT_PUBLIC_LAB_AUTH_REQUIRED === "1") return "";
   return "http://localhost:10000";
 }
 

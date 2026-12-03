@@ -37,12 +37,16 @@ function createHttpError(status, message) {
   return err;
 }
 
+function taskScope(req) {
+  return req.auth ? { owner: req.auth.sub } : {};
+}
+
 // GET /api/tasks?search=&done=&sort=&page=&limit=
 router.get(
   "/",
   asyncHandler(async (req, res) => {
     const { search, done, sort, page, limit } = req.query;
-    const filter = {};
+    const filter = taskScope(req);
 
     if (typeof search === "string" && search.trim()) {
       const safePattern = escapeRegex(search.trim());
@@ -84,7 +88,7 @@ router.get(
 router.get(
   "/:id",
   asyncHandler(async (req, res) => {
-    const task = await Task.findById(req.params.id).lean();
+    const task = await Task.findOne({ _id: req.params.id, ...taskScope(req) }).lean();
     if (!task) {
       throw createHttpError(404, "Task not found");
     }
@@ -98,6 +102,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const { title, description, priority, done } = req.body ?? {};
     const task = await Task.create({
+      ...taskScope(req),
       title,
       description,
       priority,
@@ -114,10 +119,10 @@ router.put(
   asyncHandler(async (req, res) => {
     const { title, description = "", priority = "medium", done = false } = req.body ?? {};
 
-    const task = await Task.findByIdAndUpdate(
-      req.params.id,
+    const task = await Task.findOneAndUpdate(
+      { _id: req.params.id, ...taskScope(req) },
       { title, description, priority, done },
-      { new: true, runValidators: true, overwrite: false }
+      { returnDocument: "after", runValidators: true, overwrite: false }
     ).lean();
 
     if (!task) {
@@ -141,8 +146,8 @@ router.patch(
       }
     }
 
-    const task = await Task.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
+    const task = await Task.findOneAndUpdate({ _id: req.params.id, ...taskScope(req) }, updates, {
+      returnDocument: "after",
       runValidators: true,
     }).lean();
 
@@ -158,7 +163,7 @@ router.patch(
 router.delete(
   "/:id",
   asyncHandler(async (req, res) => {
-    const deleted = await Task.findByIdAndDelete(req.params.id).lean();
+    const deleted = await Task.findOneAndDelete({ _id: req.params.id, ...taskScope(req) }).lean();
     if (!deleted) {
       throw createHttpError(404, "Task not found");
     }

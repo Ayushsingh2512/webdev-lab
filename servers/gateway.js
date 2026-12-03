@@ -53,6 +53,7 @@ function getAllowedOrigins() {
 
 function createGatewayApp() {
   const app = express();
+  const production = process.env.NODE_ENV === "production";
   const allowedOrigins = getAllowedOrigins();
 
   // Trust Render's reverse proxy so per-IP rate limiters see real client IPs
@@ -72,11 +73,12 @@ function createGatewayApp() {
     })
   );
 
-  // Health endpoint
   app.get("/api/health", (_req, res) => {
-    res.json({
-      status: "ok",
-      db: getDbStatus(),
+    const db = getDbStatus();
+    const ready = db === "connected";
+    res.set("Cache-Control", "no-store").status(ready ? 200 : 503).json({
+      status: ready ? "ok" : "unavailable",
+      db,
       experiments: EXPERIMENTS,
     });
   });
@@ -87,16 +89,26 @@ function createGatewayApp() {
 
   const jsonParser = express.json();
 
-  // Experiment-prefixed mounts (kept unchanged for Experiments 5–12)
-  app.use("/exp5/api/tasks", jsonParser, exp5Router);
+  const taskAccess = production ? [requireAuth] : [];
+  const studentAccess = production ? [requireAuth, requireRole("admin")] : [];
+  app.use("/exp5/api/tasks", ...taskAccess, jsonParser, exp5Router);
   app.use("/exp6/api", jsonParser, exp6Router);
 
-  const openApiSpec = buildOpenApiSpec(PORT);
+  const openApiSpec = buildOpenApiSpec(PORT, { gateway: true, secureWrites: production });
   app.get("/exp7/api/openapi.json", (_req, res) => res.json(openApiSpec));
   app.use("/exp7/api-docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
+  if (production) {
+    const writes = express.Router();
+    const admin = requireRole("admin");
+    writes.use((req, res, next) => {
+      if (req.method === "GET" || req.method === "HEAD") return next("router");
+      return requireAuth(req, res, next);
+    }, admin);
+    app.use("/exp7/api/products", writes);
+  }
   app.use("/exp7/api/products", jsonParser, exp7Router);
 
-  app.use("/exp8/api/students", jsonParser, exp8Router);
+  app.use("/exp8/api/students", ...studentAccess, jsonParser, exp8Router);
   app.use("/exp9/api/generate", jsonParser, exp9Router);
   app.use("/exp10/api/chat", jsonParser, exp10Router);
   app.use("/exp11/api/content", jsonParser, exp11Router);
@@ -180,7 +192,7 @@ async function startGateway() {
   await seedDemoStudents();
 
   const app = createGatewayApp();
-  const server = app.listen(PORT, () => {
+  const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`[gateway] Listening on port ${PORT} (env=${process.env.NODE_ENV || "development"})`);
   });
 

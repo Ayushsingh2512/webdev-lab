@@ -18,32 +18,26 @@ async function seedDemoUsers() {
   const envAdmin = (process.env.DEMO_ADMIN_PASSWORD || "").trim();
   const envUser = (process.env.DEMO_USER_PASSWORD || "").trim();
 
-  if (isProd && (!envAdmin || !envUser)) {
-    console.warn(
-      "[exp6] Skipping demo user seeding in production: DEMO_ADMIN_PASSWORD and DEMO_USER_PASSWORD must both be set."
-    );
-    return;
-  }
-
-  const adminPassword = envAdmin || "AdminDemo123!";
-  const userPassword = envUser || "UserDemo123!";
-
   const accounts = [
     {
       name: "Demo Admin",
       email: "admin@demo.dev",
-      password: adminPassword,
+      password: envAdmin || (isProd ? "" : "AdminDemo123!"),
       role: "admin",
     },
     {
       name: "Demo User",
       email: "user@demo.dev",
-      password: userPassword,
+      password: envUser || (isProd ? "" : "UserDemo123!"),
       role: "user",
     },
   ];
 
   for (const acct of accounts) {
+    if (!acct.password) continue;
+    if (isProd && (acct.password.length < 16 || bcrypt.truncates(acct.password))) {
+      throw new Error(`Use at least 16 characters and at most 72 UTF-8 bytes for the ${acct.role} demo password.`);
+    }
     const exists = await User.findOne({ email: acct.email }).lean();
     if (!exists) {
       const passwordHash = await bcrypt.hash(acct.password, 10);
